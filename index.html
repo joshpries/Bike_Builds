@@ -49,7 +49,16 @@ nav a{padding:6px 12px;border-radius:7px;color:var(--muted);text-decoration:none
 nav a:hover{color:var(--ink);background:var(--panel)}
 nav a[aria-current="page"]{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .badge{font:500 11px var(--font-mono);background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:9px;margin-left:4px}
-.status{margin-left:auto;color:var(--muted);font-size:12px}
+.status{color:var(--muted);font-size:12px}
+.topright{margin-left:auto;display:flex;gap:8px;align-items:center}
+.tiny{border:1px solid var(--line);background:transparent;color:var(--muted);border-radius:6px;padding:3px 8px;font-size:12px;cursor:pointer}
+.tiny:hover{color:var(--ink);border-color:var(--line-strong)}
+.bmenu{position:relative}
+.bmbtn{display:flex;gap:8px;align-items:center;max-width:min(260px,52vw)}
+.bmbtn #bmlabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bpanel{position:absolute;right:0;top:calc(100% + 6px);z-index:50;width:min(340px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;background:var(--panel);border:1px solid var(--line-strong);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 40px rgba(8,14,20,.28)}
+.lo .bmenu{display:none}
+@media (max-width:700px){.top{position:relative}.bmenu{position:static}.bpanel{top:calc(100% - 6px)}}
 
 /* buttons + inputs */
 .btn{border:1px solid var(--line-strong);background:var(--panel);border-radius:7px;padding:6px 12px;cursor:pointer;font-weight:500;white-space:nowrap}
@@ -192,7 +201,7 @@ select{appearance:auto;background:var(--panel)}
 
 /* hero (always dark) */
 :root{--hero-bg:#0d0e10;--hero-ink:#f3f4ef;--hero-mute:#9ba094;--lime:#c7f56a;--lime-ink:#10140a}
-.layout{display:grid;grid-template-columns:268px minmax(0,1fr);gap:20px;align-items:start}
+.layout{display:block}
 .main{min-width:0}
 .hero{position:relative;overflow:hidden;border-radius:22px;background:radial-gradient(120% 140% at 78% 40%,#23262b 0%,var(--hero-bg) 62%);color:var(--hero-ink);min-height:300px;display:grid;grid-template-rows:auto 1fr auto;margin-block:0 14px;isolation:isolate}
 .hero-top{display:flex;gap:8px;align-items:center;padding:18px 20px 0;position:relative;z-index:3}
@@ -303,7 +312,17 @@ select{appearance:auto;background:var(--panel)}
       <a href="#components" id="nav-comps">Components<span class="badge" id="compCount">0</span></a>
     </nav>
     <span class="status" id="status" role="status" aria-live="polite">Loading…</span>
-    <button type="button" class="btn" id="signout" data-act="sign-out" hidden>Sign out</button>
+    <div class="topright">
+      <div class="bmenu" id="bmenu" hidden>
+        <button type="button" class="btn bmbtn" id="bmbtn" data-act="menu-toggle" aria-haspopup="true" aria-expanded="false"><span id="bmlabel">Builds</span><span aria-hidden="true">▾</span></button>
+        <div class="bpanel" id="bpanel" hidden>
+          <input id="bsearch" type="search" placeholder="Search builds" aria-label="Search builds" autocomplete="off">
+          <div class="sidelist" id="sidelist"></div>
+          <div class="sidefoot"><button type="button" class="btn primary" data-act="new-build">+ New build</button><button type="button" class="btn" data-act="build-import">Import</button></div>
+        </div>
+      </div>
+      <button type="button" class="tiny" id="signout" data-act="sign-out" title="Sign out" hidden>Sign out</button>
+    </div>
   </header>
   <main id="app"></main>
 </div>
@@ -527,6 +546,7 @@ function render(){
   $('#compCount').textContent=S.comps.size;setStatus();
   if(!(S.rb&&S.rc)){app.innerHTML='<div class="empty"><h2>Loading your builds</h2><p>Fetching saved builds and components.</p></div>';return}
   if(S.view==='components')renderComps();else renderBuilds();
+  paintMenu();
   if(fid){var n=document.getElementById(fid);if(n){n.focus();if(ss)try{n.setSelectionRange(ss[0],ss[1])}catch(e){}}}
 }
 function rowHTML(it){var alt=it.alt||{},s=saving(it),id='f-'+it.id+'-';
@@ -604,15 +624,18 @@ function heroImgHTML(b){var p=S.photos.get(b.id);
   return (p&&p.img?'<img alt="Photo of '+esc(b.name||'build')+'" src="'+esc(p.img)+'">':'<span class="noph">'+NOBIKE+'</span><button type="button" class="addph" data-act="photo-pick">+ Add photo</button>')+
   '<div class="hero-btns">'+(p&&p.img?'<button type="button" class="rbtn dark" data-act="photo-pick" title="Change photo" aria-label="Change photo">'+CAM+'</button><button type="button" class="rbtn dark" data-act="photo-del" title="Remove photo" aria-label="Remove photo">×</button>':'')+'</div>'}
 var CAM='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+function paintMenu(){var bm=$('#bmenu');if(!bm)return;bm.hidden=S.view!=='builds'||!!S.login;var b=cur();$('#bmlabel').textContent=b?(b.name||'Untitled build'):'Builds';
+  var sl=$('#sidelist');if(sl)sl.innerHTML=sideListHTML()}
+function closeMenu(){var p=$('#bpanel');if(p&&!p.hidden){p.hidden=true;$('#bmbtn').setAttribute('aria-expanded','false')}}
 function paintPhoto(){var b=cur(),h=$('#hero');if(h&&b){h.className=heroCls(b);$('#heroImg').innerHTML=heroImgHTML(b)}var sl=$('#sidelist');if(sl)sl.innerHTML=sideListHTML()}
 function heroChips(b,c){var many=b.variants.length>1;
   return '<span class="pill solid" id="hKg">'+(c.total/1000).toFixed(2)+' kg</span><span class="pill" id="hParts">'+c.count+(c.count===1?' part':' parts')+'</span>'+(many?'<span class="pill lime" id="hVar">'+esc(curVar(b).name||'Main')+'</span>':'')}
 function renderBuilds(){
   var bs=sortedBuilds(),b=cur();
-  if(!b){app.innerHTML='<div class="layout">'+sideHTML()+'<div class="main"><div class="empty"><h2>No builds yet</h2><p>Create a build, then add parts. Every new part is saved to your component database for next time.</p><p><button class="btn primary" data-act="new-build">Create your first build</button></p></div></div></div>';return}
-  var c=calc(b),on=swapsOn(),idx=bs.indexOf(b)+1,h='<div class="layout">'+sideHTML()+'<div class="main">';
+  if(!b){app.innerHTML='<div class="layout"><div class="main"><div class="empty"><h2>No builds yet</h2><p>Create a build, then add parts. Every new part is saved to your component database for next time.</p><p><button class="btn primary" data-act="new-build">Create your first build</button></p></div></div></div>';return}
+  var c=calc(b),on=swapsOn(),idx=bs.indexOf(b)+1,h='<div class="layout"><div class="main">';
   h+='<section class="'+heroCls(b)+'" id="hero"><div id="heroImg">'+heroImgHTML(b)+'</div>'+
-    '<div class="hero-top"><button type="button" class="pill ghost sidebtn" data-act="side-toggle">☰ Builds</button><span class="pill ghost" style="cursor:default">'+idx+' of '+bs.length+'</span></div>'+
+    '<div class="hero-top"><span class="pill ghost" style="cursor:default">'+idx+' of '+bs.length+'</span></div>'+
     '<div class="hero-main"><input class="bname" id="buildName" value="'+esc(b.name)+'" aria-label="Build name" placeholder="Build name"><div class="chips" id="hChips">'+heroChips(b,c)+'</div></div>'+
     '<div class="hero-nav"><button type="button" class="rbtn" data-act="prev-build" aria-label="Previous build">←</button><button type="button" class="rbtn" data-act="next-build" aria-label="Next build">→</button></div></section>';
   h+='<div class="bhead"><div class="bactions"><label class="chk"><input type="checkbox" id="swapToggle"'+(on?' checked':'')+'> Plan weight swaps</label>'+
@@ -895,7 +918,7 @@ function phSave(){var b=cur();if(!phs||!b)return;var cut=phs.use==='cut'&&phs.cu
   S.photos.set(b.id,{id:b.id,img:img,alpha:!!cut});queue('photos',b.id);phClose();paintPhoto();toast('Photo saved')}
 document.addEventListener('change',function(e){var t=e.target;if(t.id!=='photoFile'||!t.files||!t.files[0])return;phOpen(t.files[0])});
 document.addEventListener('mousedown',function(e){if(phs&&e.target.id==='phdlg'&&!phs.busy)phClose()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(phs&&!phs.busy)phClose();document.body.classList.remove('side-open')}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(phs&&!phs.busy)phClose();closeMenu()}});
 /* ---------- actions ---------- */
 function addItem(area){
   var b=cur(),d=drafts[area]||{},part=(d.part||'').trim(),name=(d.name||'').trim();
@@ -930,12 +953,12 @@ document.addEventListener('submit',function(e){if(e.target.id!=='loginForm')retu
     if(r.error||!r.data.session){btn.disabled=false;$('#lgErr').textContent='Wrong email or password.';return}
     startDb(r.data.session)}).catch(function(){btn.disabled=false;$('#lgErr').textContent='Could not reach the server.'})});
 document.addEventListener('click',function(e){
+  if(!e.target.closest('#bmenu'))closeMenu();
   var it=e.target.closest('[data-i]');if(it&&acEl.contains(it)){return}
   var t=e.target.closest('[data-act]');if(!t)return;var act=t.dataset.act,b=cur();
-  if(act==='select-build'){S.cur=t.dataset.id;saveCur();document.body.classList.remove('side-open');render()}
+  if(act==='select-build'){S.cur=t.dataset.id;saveCur();closeMenu();render()}
+  else if(act==='menu-toggle'){var mp=$('#bpanel');mp.hidden=!mp.hidden;$('#bmbtn').setAttribute('aria-expanded',String(!mp.hidden));if(!mp.hidden){var q=$('#bsearch');if(q){q.focus();q.select()}}}
   else if(act==='prev-build'||act==='next-build'){var sbs=sortedBuilds(),ix=sbs.indexOf(b);if(ix>=0&&sbs.length>1){S.cur=sbs[(ix+(act==='next-build'?1:sbs.length-1))%sbs.length].id;saveCur();render()}}
-  else if(act==='side-toggle')document.body.classList.toggle('side-open');
-  else if(act==='side-close')document.body.classList.remove('side-open');
   else if(act==='select-var'&&b){setVar(b,t.dataset.id);render()}
   else if(act==='add-var'&&b)addVariant(b);
   else if(act==='del-var'&&b&&b.variants.length>1){var cvv=curVar(b),vsnap=clone(b.variants);b.variants=b.variants.filter(function(v){return v!==cvv});touch(b);render();
@@ -947,7 +970,7 @@ document.addEventListener('click',function(e){
   else if(act==='ph-save')phSave();
   else if(act==='ph-orig'){if(phs){phs.use='orig';phDraw()}}
   else if(act==='ph-cancel')phClose();
-  else if(act==='new-build')newBuild();
+  else if(act==='new-build'){closeMenu();newBuild()}
   else if(act==='dup-build'&&b){allItems(b).forEach(lkOf);var d=clone(b);d.id='b_'+uid();d.name=(b.name||'Build')+' copy';d.createdAt=Date.now();var vm={};d.variants.forEach(function(v){var o=v.id;v.id=o==='v1'?'v1':'v_'+uid();vm[o]=v.id;v.items.forEach(function(i){i.id='i_'+uid()})});
     norm(d);vsel[d.id]=vm[curVar(b).id];S.builds.set(d.id,d);var pp=S.photos.get(b.id);if(pp){S.photos.set(d.id,{id:d.id,img:pp.img,alpha:pp.alpha});queue('photos',d.id)}S.cur=d.id;saveCur();queue('builds',d.id);render()}
   else if(act==='del-build'&&b){var snap=clone(b),pho2=S.photos.get(b.id);removeDoc('builds',b.id);if(pho2)removeDoc('photos',b.id);S.cur=null;ensureCur();saveCur();render();toast('Deleted “'+(snap.name||'Untitled build')+'”',function(){restoreDoc('builds',snap);if(pho2)restoreDoc('photos',pho2);S.cur=snap.id;saveCur();render()})}
@@ -964,7 +987,7 @@ document.addEventListener('click',function(e){
   else if(act==='sign-out'&&sb)sb.auth.signOut().then(function(){location.reload()});
   else if(act==='cf-btn')cfDone(t.dataset.k);
   else if(act==='build-export')buildExport();
-  else if(act==='build-import'){var bf=$('#buildFile');bf.value='';bf.click()}
+  else if(act==='build-import'){closeMenu();var bf=$('#buildFile');bf.value='';bf.click()}
   else if(act==='csv-export')csvExport();
   else if(act==='csv-import'){var fi=$('#csvFile');if(fi){fi.value='';fi.click()}}
   else if(act==='add-item')addItem(t.closest('[data-add]').dataset.add);
@@ -979,7 +1002,7 @@ document.addEventListener('click',function(e){
 document.addEventListener('mousedown',function(e){var it=e.target.closest('.ac-item');if(it&&acEl.contains(it)){e.preventDefault();acPick(+it.dataset.i)}});
 
 document.addEventListener('input',function(e){var t=e.target,b=cur();
-  if(t.id==='buildName'&&b){b.name=t.value;var tn=document.querySelector('[data-tn="'+b.id+'"]');if(tn)tn.textContent=t.value||'Untitled build';touch(b);return}
+  if(t.id==='buildName'&&b){b.name=t.value;var tn=document.querySelector('[data-tn="'+b.id+'"]');if(tn)tn.textContent=t.value||'Untitled build';var ml=$('#bmlabel');if(ml)ml.textContent=t.value||'Untitled build';touch(b);return}
   if(t.id==='bsearch'){bq=t.value;var sl=$('#sidelist');if(sl)sl.innerHTML=sideListHTML();return}
   if(t.id==='varName'&&b){var cv=curVar(b);cv.name=t.value;var vn=document.querySelector('[data-vn="'+cv.id+'"]');if(vn)vn.textContent=t.value||'Main';var hv=$('#hVar');if(hv)hv.textContent=t.value||'Main';touch(b);return}
   if(t.dataset.f){var row=t.closest('[data-row]'),it=b.items.filter(function(x){return x.id===row.dataset.row})[0],f=t.dataset.f;if(!it)return;
