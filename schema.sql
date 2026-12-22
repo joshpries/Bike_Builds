@@ -28,7 +28,7 @@ set search_path = ''
 as $$
   select exists (
     select 1 from public.allowed_users a
-    where lower(a.email) = lower(coalesce(auth.jwt() ->> 'email', ''))
+    where lower(a.email) = lower(coalesce(auth.jwt() ->> 'joshpries@gmail.com', ''))
   );
 $$;
 revoke all on function public.is_member() from public, anon;
