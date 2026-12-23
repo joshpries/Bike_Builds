@@ -56,7 +56,7 @@ nav a[aria-current="page"]{background:var(--panel);color:var(--ink);box-shadow:i
 .rbtn2:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
 .rbtn2:disabled{opacity:.35;cursor:default}
 .lo .undobtns{display:none}
-.topright{position:relative}
+.topright{position:relative;display:flex;align-items:center;gap:8px}
 .hbtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .hbtn:hover,.hbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
 .hpanel{position:absolute;left:0;top:calc(100% + 6px);z-index:50;width:min(280px,calc(100vw - 32px));background:var(--panel);border:1px solid var(--line-strong);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 40px rgba(8,14,20,.28)}
@@ -65,10 +65,26 @@ nav a[aria-current="page"]{background:var(--panel);color:var(--ink);box-shadow:i
 .hnote{margin:0;color:var(--muted);font-size:12px}
 .mitem{border:1px solid var(--line-strong);background:var(--panel-2);border-radius:8px;padding:8px 10px;text-align:left;cursor:pointer;font-weight:500}
 .mitem:hover{border-color:var(--danger);color:var(--danger)}
+.mitem.plain:hover{border-color:var(--accent);color:var(--accent)}
 .bmenu{position:relative;display:inline-block}
 .bmenu .caret{font-size:10px;margin-left:2px}
 .bpanel{position:absolute;left:0;top:calc(100% + 6px);z-index:50;width:min(340px,calc(100vw - 32px));max-height:min(70vh,560px);overflow:auto;background:var(--panel);border:1px solid var(--line-strong);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 40px rgba(8,14,20,.28)}
+#vpanel{position:fixed;z-index:60;background:var(--panel);color:var(--ink);border:1px solid var(--line-strong);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 40px rgba(8,14,20,.35)}
+#vpanel[hidden]{display:none}
+.vlist{display:flex;flex-direction:column;gap:3px}
+.vitem{display:grid;grid-template-columns:18px 1fr auto;gap:8px;align-items:center;text-align:left;border:1px solid transparent;background:transparent;border-radius:9px;padding:7px 8px;cursor:pointer}
+.vitem:hover{background:var(--panel-2)}
+.vitem[aria-selected="true"]{background:var(--accent-soft);border-color:var(--accent)}
+.vitem .vw{font:400 12px var(--font-mono);color:var(--muted)}
+.vrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.vrow .vname{flex:1 1 120px;width:auto}
+.vpill{cursor:pointer;font-family:var(--font-mono)}
+.pill.vpill:hover,.pill.vpill[aria-expanded="true"]{background:var(--lime);border-color:var(--lime);color:var(--lime-ink)}
+.avatar{width:32px;height:32px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font:700 12px var(--font-display);letter-spacing:.03em;flex:none;user-select:none}
 .lo #hmenu{display:none}
+.clog{padding:4px 14px 14px;overflow:auto;display:flex;flex-direction:column;gap:14px;font-size:13px}
+.clog h3{font:600 12px var(--font-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.clog ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
 /* drag handle */
 .c-grip{display:grid;place-items:center;height:26px;color:var(--muted);cursor:grab;border-radius:5px;touch-action:none;user-select:none;-webkit-user-select:none}
 .c-grip:hover{background:var(--panel-2);color:var(--ink)}
@@ -247,9 +263,10 @@ select{appearance:auto;background:var(--panel)}
 #heroBtns{position:absolute;inset:0;z-index:5;pointer-events:none}
 .hero-btns{position:absolute;right:16px;top:16px;display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .pbtn,.hero .addph{pointer-events:auto;cursor:pointer;display:inline-flex;gap:7px;align-items:center;border:0;border-radius:999px;padding:9px 15px;font-weight:600;font-size:13px;line-height:1;box-shadow:0 2px 12px rgba(0,0,0,.45)}
-.pbtn{background:rgba(255,255,255,.94);color:#14161a}
-.pbtn:hover{background:var(--lime);color:var(--lime-ink)}
-.pbtn.danger:hover{background:#ffb4ab;color:#410002}
+.pbtn{background:var(--lime);color:var(--lime-ink);font-size:14px;padding:11px 17px;border:2px solid #0d0e10}
+.pbtn:hover{filter:brightness(1.1);transform:translateY(-1px)}
+.pbtn.danger{background:#fff;color:#a4160a}
+.pbtn.danger:hover{background:#ffd9d4;filter:none}
 .rbtn{width:38px;height:38px;border-radius:50%;border:0;background:var(--lime);color:var(--lime-ink);cursor:pointer;display:grid;place-items:center;font-size:18px;line-height:1;pointer-events:auto}
 .rbtn:hover{filter:brightness(1.08)}
 .rbtn.dark{background:#ffffff1c;color:var(--hero-ink)}
@@ -335,10 +352,12 @@ select{appearance:auto;background:var(--panel)}
   <header class="top">
     <div class="topright" id="hmenu">
       <button type="button" class="hbtn" id="hbtn" data-act="hmenu-toggle" aria-haspopup="true" aria-expanded="false" aria-label="Menu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+      <span class="avatar" id="avatar" hidden></span>
       <div class="hpanel" id="hpanel" role="menu" hidden>
         <div class="who" id="who" hidden></div>
         <div class="hrow"><span class="lab">Theme</span><span class="scope" role="group" aria-label="Theme"><button type="button" data-act="theme" data-v="auto">Auto</button><button type="button" data-act="theme" data-v="light">Light</button><button type="button" data-act="theme" data-v="dark">Dark</button></span></div>
         <p class="hnote">More settings will appear here.</p>
+        <button type="button" class="mitem plain" data-act="changelog">What's new (changelog)</button>
         <button type="button" class="mitem" id="signout" data-act="sign-out" hidden>Sign out</button>
       </div>
     </div>
@@ -364,6 +383,8 @@ select{appearance:auto;background:var(--panel)}
 <div id="setdlg" class="scrim" hidden></div>
 <div id="cfdlg" class="scrim" hidden></div>
 <div id="phdlg" class="scrim phdlg" hidden></div>
+<div id="vpanel" class="vpanel" hidden></div>
+<div id="chdlg" class="scrim" hidden></div>
 <input type="file" id="photoFile" accept="image/*" hidden>
 <input type="file" id="buildFile" accept=".json,.csv,application/json,text/csv" hidden>
 
@@ -430,13 +451,18 @@ function applyField(x,f,v){
   else if(f==='on')x.on=!!v;else x[f]=v}
 function addVariant(b){var src=curVar(b);b.variants.forEach(function(v){v.items.forEach(lkOf)});
   var v={id:'v_'+uid(),name:'Variant '+(b.variants.length+1),items:clone(src.items)};v.items.forEach(function(i){i.id='i_'+uid()});
-  b.variants.push(v);setVar(b,v.id);touch(b);render();var n=$('#varName');if(n){n.focus();n.select()}}
-function variantBarHTML(b){var cv=curVar(b),many=b.variants.length>1;
-  return '<div class="vbar" id="vbar"><span class="lab">Variants</span><div class="vtabs" role="tablist" aria-label="Variants">'+
-   b.variants.map(function(v){return '<button type="button" class="vtab" role="tab" data-act="select-var" data-id="'+esc(v.id)+'" aria-current="'+(v===cv)+'"><span data-vn="'+esc(v.id)+'">'+esc(v.name||'Main')+'</span><span class="vw num" data-vw="'+esc(v.id)+'">'+(calcI(v.items).total/1000).toFixed(2)+' kg</span></button>'}).join('')+
-   '<button type="button" class="vadd" data-act="add-var" title="Copy this variant into a new one" aria-label="Add variant">+</button></div>'+
-   '<div class="grow"><input class="vname" id="varName" value="'+esc(cv.name||'')+'" aria-label="Variant name" placeholder="Variant name">'+
-   (many?'<span class="scope" role="group" aria-label="Where edits apply" title="'+(S.scope==='all'?'Edits, additions and removals change the same line in every variant.':'Edits only change the selected variant. Memos and parts can differ per variant.')+'"><button type="button" data-act="scope" data-v="this" aria-pressed="'+(S.scope!=='all')+'">This variant</button><button type="button" data-act="scope" data-v="all" aria-pressed="'+(S.scope==='all')+'">All variants</button></span><button type="button" class="tiny" data-act="del-var" title="Delete this variant">Delete</button>':'')+'</div></div>'}
+  b.variants.push(v);setVar(b,v.id);touch(b);vOpen=true;render();var n=$('#varName');if(n){n.focus();n.select()}}
+var vOpen=false;
+function vPanelHTML(b){var cv=curVar(b),many=b.variants.length>1;
+  return '<div class="vlist" role="listbox" aria-label="Variants">'+b.variants.map(function(v){return '<button type="button" class="vitem" role="option" data-act="select-var" data-id="'+esc(v.id)+'" aria-selected="'+(v===cv)+'"><span class="vchk">'+(v===cv?'✓':'')+'</span><span class="vn">'+esc(v.name||'Main')+'</span><span class="vw num" data-vw="'+esc(v.id)+'">'+(calcI(v.items).total/1000).toFixed(2)+' kg</span></button>'}).join('')+'</div>'+
+   '<button type="button" class="btn" data-act="add-var" title="Copy this variant into a new one">+ New variant (copy of this one)</button>'+
+   '<div class="vrow"><label class="lab" for="varName">Rename</label><input class="vname" id="varName" value="'+esc(cv.name||'')+'" placeholder="Variant name">'+(many?'<button type="button" class="tiny" data-act="del-var" title="Delete this variant">Delete</button>':'')+'</div>'+
+   (many?'<div class="vrow"><span class="lab">Edits apply to</span><span class="scope" role="group" aria-label="Where edits apply"><button type="button" data-act="scope" data-v="this" aria-pressed="'+(S.scope!=='all')+'">This variant</button><button type="button" data-act="scope" data-v="all" aria-pressed="'+(S.scope==='all')+'">All variants</button></span></div>':'')}
+function vPanelDraw(){var p=$('#vpanel'),b=cur(),a=$('#hVar');if(!p||!b||!a||S.view!=='builds'){vOpen=false;if(p)p.hidden=true;return}
+  p.innerHTML=vPanelHTML(b);p.hidden=false;a.setAttribute('aria-expanded','true');
+  var r=a.getBoundingClientRect(),w=Math.min(320,innerWidth-24);p.style.width=w+'px';p.style.left=Math.max(12,Math.min(r.left,innerWidth-w-12))+'px';
+  var h=p.offsetHeight,top=r.bottom+6;if(top+h>innerHeight-8&&r.top-h-6>8)top=r.top-h-6;p.style.top=Math.max(8,top)+'px'}
+function closeVMenu(){vOpen=false;var p=$('#vpanel');if(p)p.hidden=true;var a=$('#hVar');if(a)a.setAttribute('aria-expanded','false')}
 
 /* ---------- persistence ---------- */
 
@@ -541,8 +567,11 @@ function loginHTML(msg){return '<form class="login" id="loginForm" autocomplete=
   '<label for="lg-pw">Password<input class="boxed" id="lg-pw" name="password" type="password" autocomplete="current-password" required></label>'+
   '<div class="err" id="lgErr" role="alert">'+esc(msg||'')+'</div><button class="btn primary" type="submit">Sign in</button></form>'}
 function showLogin(msg){S.login=true;document.body.classList.add('lo');app.innerHTML=loginHTML(msg);$('#status').textContent='';var e=$('#lg-email');if(e)e.focus()}
+var KNOWN_INITIALS={'joshpries@gmail.com':'JP','davidjoelpries@gmail.com':'DP'};
+function initialsOf(email){var e=String(email||'').toLowerCase();if(KNOWN_INITIALS[e])return KNOWN_INITIALS[e];
+  var parts=e.split('@')[0].split(/[^a-z]+/).filter(Boolean);return (parts.length>1?parts[0][0]+parts[1][0]:(parts[0]||'?').slice(0,2)).toUpperCase()}
 function startDb(session){
-  S.login=false;document.body.classList.remove('lo');var so=$('#signout');so.hidden=false;var em0=(session&&session.user&&session.user.email)||'',wh=$('#who');if(em0){wh.textContent='Signed in as '+em0;wh.hidden=false}
+  S.login=false;document.body.classList.remove('lo');var so=$('#signout');so.hidden=false;var em0=(session&&session.user&&session.user.email)||'',wh=$('#who');if(em0){wh.textContent='Signed in as '+em0;wh.hidden=false;var av=$('#avatar');av.textContent=initialsOf(em0);av.title=em0;av.hidden=false}
   S.rb=S.rc=false;S.timeout=false;render();
   var t=setTimeout(function(){S.timeout=true;setStatus()},10000);
   db=sbDb(sb,session.user.id);S.mode='db';
@@ -577,7 +606,7 @@ function render(){
   $('#compCount').textContent=S.comps.size;setStatus();
   if(!(S.rb&&S.rc)){app.innerHTML='<div class="empty"><h2>Loading your builds</h2><p>Fetching saved builds and components.</p></div>';return}
   if(S.view==='components')renderComps();else renderBuilds();
-  paintMenu();paintUndo();
+  paintMenu();paintUndo();if(vOpen)vPanelDraw();
   if(fid){var n=document.getElementById(fid);if(n){n.focus();if(ss)try{n.setSelectionRange(ss[0],ss[1])}catch(e){}}}
 }
 function rowHTML(it){var alt=it.alt||{},s=saving(it),id='f-'+it.id+'-';
@@ -655,7 +684,7 @@ function heroCls(b){var p=S.photos.get(b.id);return 'hero '+(p&&p.img?(p.alpha?'
 function heroImgHTML(b){var p=S.photos.get(b.id);
   return p&&p.img?'<img alt="Photo of '+esc(b.name||'build')+'" src="'+esc(p.img)+'">':'<span class="noph">'+NOBIKE+'</span>'}
 function heroBtnsHTML(b){var p=S.photos.get(b.id);
-  return p&&p.img?'<div class="hero-btns"><button type="button" class="pbtn" data-act="photo-pick">'+CAM+' Change photo</button><button type="button" class="pbtn danger" data-act="photo-del">× Remove photo</button></div>'
+  return p&&p.img?'<div class="hero-btns"><button type="button" class="pbtn" data-act="photo-pick">'+CAM+' Change photo</button><button type="button" class="pbtn danger" data-act="photo-del">× Remove</button></div>'
    :'<button type="button" class="addph" data-act="photo-pick">'+CAM+' Add photo</button>'}
 var CAM='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 function paintMenu(){var sl=$('#sidelist');if(sl)sl.innerHTML=sideListHTML()}
@@ -666,7 +695,7 @@ function applyTheme(v){themePref=v==='light'||v==='dark'?v:'auto';var r=document
   document.querySelectorAll('[data-act="theme"]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===themePref))})}
 function paintPhoto(){var b=cur(),h=$('#hero');if(h&&b){h.className=heroCls(b);$('#heroImg').innerHTML=heroImgHTML(b);$('#heroBtns').innerHTML=heroBtnsHTML(b)}var sl=$('#sidelist');if(sl)sl.innerHTML=sideListHTML()}
 function heroChips(b,c){var many=b.variants.length>1;
-  return '<span class="pill solid" id="hKg">'+(c.total/1000).toFixed(2)+' kg</span><span class="pill" id="hParts">'+c.count+(c.count===1?' part':' parts')+'</span>'+(many?'<span class="pill lime" id="hVar">'+esc(curVar(b).name||'Main')+'</span>':'')}
+  return '<span class="pill solid" id="hKg">'+(c.total/1000).toFixed(2)+' kg</span><span class="pill" id="hParts">'+c.count+(c.count===1?' part':' parts')+'</span>'+'<button type="button" class="pill lime vpill" id="hVar" data-act="var-menu" aria-haspopup="true" aria-expanded="false" title="Variants"><span id="hVarName">'+esc(curVar(b).name||'Main')+'</span> ▾</button>'}
 function renderBuilds(){
   var bs=sortedBuilds(),b=cur();if(b)histEnsure(b);
   if(!b){app.innerHTML='<div class="layout"><div class="main"><div class="empty"><h2>No builds yet</h2><p>Create a build, then add parts. Every new part is saved to your component database for next time.</p><p><button class="btn primary" data-act="new-build">Create your first build</button></p></div></div></div>';return}
@@ -677,7 +706,6 @@ function renderBuilds(){
     '<div class="hero-nav"><button type="button" class="rbtn" data-act="prev-build" aria-label="Previous build">←</button><button type="button" class="rbtn" data-act="next-build" aria-label="Next build">→</button></div></section>';
   h+='<div class="bhead"><div class="bactions"><label class="chk"><input type="checkbox" id="swapToggle"'+(on?' checked':'')+'> Plan weight swaps</label>'+
     '<button class="btn" data-act="build-export">Export</button><button class="btn" data-act="dup-build">Duplicate</button><button class="btn" data-act="del-build">Delete build</button></div></div>';
-  h+=variantBarHTML(b);
   h+='<section class="summary"><div class="card"><div class="figs">'+
     '<div><div class="lab">Build weight</div><div class="val"><span id="tTotal" class="num">'+fmt(c.total)+'</span> <small>g</small></div><div class="sub" id="tKg"></div></div>'+
     '<div><div class="lab">With swaps</div><div class="val"><span id="tPot" class="num">'+fmt(c.pot)+'</span> <small>g</small></div><div class="sub" id="tSave"></div></div>'+
@@ -934,6 +962,16 @@ function applyImport(plan){var made=[],cache={};
     norm(b);S.builds.set(b.id,b);queue('builds',b.id);made.push(b)});
   S.cur=made[made.length-1].id;saveCur();$('#compCount').textContent=S.comps.size;if(S.view!=='builds')location.hash='#builds';render();return made.length}
 
+/* ---------- changelog ---------- */
+var CHANGES=[
+ {d:'Dec 22, 2026',t:['Variants: click the lime variant pill on the build header to switch, add, rename or delete variants','Your initials show next to the menu, and this changelog was added','Undo and redo now also cover adding, changing and removing a photo','Clearer Change photo and Remove photo buttons','Confirmation before deleting a build','Round undo and redo buttons, and Ctrl or Cmd + Z','Drag handles on every part to reorder or move between sections','Hamburger menu on the left; the Builds tab opens the build list','Each person has their own separate builds, components and photos']},
+ {d:'Dec 21, 2026',t:['Photo header for each build, with optional background removal','Build variants with a switch between editing one variant or all','Searchable build list']},
+ {d:'Earlier',t:['Sign-in with separate accounts','Import and export builds as JSON or CSV; import and export components as CSV','Add a full groupset in one step','Placeholder parts in new builds, quantity column, duplicate-quantity warnings','Table zoom for phones','Weight swaps planning']}];
+function chOpen(){var el=$('#chdlg');el.innerHTML='<div class="sdlg" role="dialog" aria-modal="true" aria-labelledby="cht"><header><h2 id="cht">What\'s new</h2></header><div class="clog">'+CHANGES.map(function(c){return '<section><h3>'+esc(c.d)+'</h3><ul>'+c.t.map(function(x){return '<li>'+esc(x)+'</li>'}).join('')+'</ul></section>'}).join('')+'</div><footer><button type="button" class="btn primary" data-act="ch-close">Close</button></footer></div>';el.hidden=false;var b=el.querySelector('.btn');if(b)b.focus()}
+function chClose(){var el=$('#chdlg');el.hidden=true;el.innerHTML=''}
+document.addEventListener('mousedown',function(e){if(e.target.id==='chdlg')chClose()});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#chdlg').hidden)chClose()});
+
 /* ---------- build photos ---------- */
 var phs=null;
 function fitCanvas(src,max){var w=src.naturalWidth||src.width,h=src.naturalHeight||src.height,k=Math.min(1,max/Math.max(w,h)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(w*k));c.height=Math.max(1,Math.round(h*k));c.getContext('2d').drawImage(src,0,0,c.width,c.height);return c}
@@ -970,7 +1008,7 @@ function phSave(){var b=cur();if(!phs||!b)return;var cut=phs.use==='cut'&&phs.cu
   var pBefore=S.photos.get(b.id)||null,pAfter={id:b.id,img:img,alpha:!!cut};S.photos.set(b.id,pAfter);queue('photos',b.id);histPhoto(b,pBefore,pAfter);phClose();paintPhoto();toast('Photo saved')}
 document.addEventListener('change',function(e){var t=e.target;if(t.id!=='photoFile'||!t.files||!t.files[0])return;phOpen(t.files[0])});
 document.addEventListener('mousedown',function(e){if(phs&&e.target.id==='phdlg'&&!phs.busy)phClose()});
-document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(phs&&!phs.busy)phClose();closeMenu();closeHMenu()}});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'){if(phs&&!phs.busy)phClose();closeMenu();closeHMenu();closeVMenu()}});
 
 /* ---------- drag parts between and within sections ---------- */
 var drag=null;
@@ -1045,17 +1083,20 @@ document.addEventListener('submit',function(e){if(e.target.id!=='loginForm')retu
     if(r.error||!r.data.session){btn.disabled=false;$('#lgErr').textContent='Wrong email or password.';return}
     startDb(r.data.session)}).catch(function(){btn.disabled=false;$('#lgErr').textContent='Could not reach the server.'})});
 document.addEventListener('click',function(e){
-  if(!e.target.closest('#bmenu'))closeMenu();if(!e.target.closest('#hmenu'))closeHMenu();
+  if(!e.target.closest('#bmenu'))closeMenu();if(vOpen&&!e.target.closest('#vpanel')&&!e.target.closest('#hVar'))closeVMenu();if(!e.target.closest('#hmenu'))closeHMenu();
   var it=e.target.closest('[data-i]');if(it&&acEl.contains(it)){return}
   var t=e.target.closest('[data-act]');if(!t)return;var act=t.dataset.act,b=cur();
   if(act==='select-build'){S.cur=t.dataset.id;saveCur();closeMenu();render()}
   else if(act==='menu-toggle'){if(S.view!=='builds')return;e.preventDefault();closeHMenu();var mp=$('#bpanel');mp.hidden=!mp.hidden;t.setAttribute('aria-expanded',String(!mp.hidden));if(!mp.hidden){var q=$('#bsearch');if(q){q.focus();q.select()}}}
   else if(act==='hmenu-toggle'){closeMenu();var hp=$('#hpanel');hp.hidden=!hp.hidden;t.setAttribute('aria-expanded',String(!hp.hidden))}
+  else if(act==='changelog'){closeHMenu();chOpen()}
+  else if(act==='ch-close')chClose();
   else if(act==='undo'){histGo(-1)}
   else if(act==='redo'){histGo(1)}
   else if(act==='theme'){applyTheme(t.dataset.v);try{localStorage.setItem('bb.theme',themePref)}catch(x){}}
   else if(act==='prev-build'||act==='next-build'){var sbs=sortedBuilds(),ix=sbs.indexOf(b);if(ix>=0&&sbs.length>1){S.cur=sbs[(ix+(act==='next-build'?1:sbs.length-1))%sbs.length].id;saveCur();render()}}
-  else if(act==='select-var'&&b){setVar(b,t.dataset.id);render()}
+  else if(act==='select-var'&&b){setVar(b,t.dataset.id);closeVMenu();render()}
+  else if(act==='var-menu'){if(vOpen)closeVMenu();else{vOpen=true;closeMenu();closeHMenu();vPanelDraw()}}
   else if(act==='add-var'&&b)addVariant(b);
   else if(act==='del-var'&&b&&b.variants.length>1){var cvv=curVar(b),vsnap=clone(b.variants);b.variants=b.variants.filter(function(v){return v!==cvv});touch(b);render();
     toast('Deleted variant “'+(cvv.name||'Main')+'”',function(){b.variants=vsnap;setVar(b,cvv.id);touch(b);render()})}
@@ -1100,7 +1141,7 @@ document.addEventListener('mousedown',function(e){var it=e.target.closest('.ac-i
 document.addEventListener('input',function(e){var t=e.target,b=cur();
   if(t.id==='buildName'&&b){b.name=t.value;var tn=document.querySelector('[data-tn="'+b.id+'"]');if(tn)tn.textContent=t.value||'Untitled build';var ml=$('#bmlabel');if(ml)ml.textContent=t.value||'Untitled build';touch(b);return}
   if(t.id==='bsearch'){bq=t.value;var sl=$('#sidelist');if(sl)sl.innerHTML=sideListHTML();return}
-  if(t.id==='varName'&&b){var cv=curVar(b);cv.name=t.value;var vn=document.querySelector('[data-vn="'+cv.id+'"]');if(vn)vn.textContent=t.value||'Main';var hv=$('#hVar');if(hv)hv.textContent=t.value||'Main';touch(b);return}
+  if(t.id==='varName'&&b){var cv=curVar(b);cv.name=t.value;var hv=$('#hVarName');if(hv)hv.textContent=t.value||'Main';var vl=document.querySelector('#vpanel [data-id="'+cv.id+'"] .vn');if(vl)vl.textContent=t.value||'Main';touch(b);return}
   if(t.dataset.f){var row=t.closest('[data-row]'),it=b.items.filter(function(x){return x.id===row.dataset.row})[0],f=t.dataset.f;if(!it)return;
     if(f!=='on'){applyField(it,f,t.value);peers(b,it).forEach(function(p){applyField(p,f,t.value)})}
     if(f==='altName'||f==='name')acOpen(t);updateRow(it);updateSummary();touch(b);return}
