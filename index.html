@@ -516,11 +516,11 @@ function onSnap(kind,snap){
 function ensureCur(){if(S.builds.has(S.cur))return;var id=null;try{id=localStorage.getItem('bb.cur')}catch(e){}
   if(!id||!S.builds.has(id)){var s=sortedBuilds();id=s.length?s[0].id:null}S.cur=id}
 var sb=null;
-function sbDb(client){
+function sbDb(client,uid){
   function chk(r){if(r.error)throw r.error}
   return {collection:function(kind){return {
     onSnapshot:function(ok,err){var closed=false,tm=null;
-      function load(){var rows=[];(function page(from){client.from('docs').select('id,data').eq('kind',kind).order('id').range(from,from+999).then(function(r){
+      function load(){var rows=[];(function page(from){client.from('docs').select('id,data').eq('owner',uid).eq('kind',kind).order('id').range(from,from+999).then(function(r){
         if(closed)return;if(r.error){if(err)err(r.error);return}
         rows=rows.concat(r.data);if(r.data.length===1000){page(from+1000);return}
         ok({docs:rows.map(function(d){return {id:d.id,data:function(){return d.data}}}),empty:!rows.length,metadata:{fromCache:false}})})})(0)}
@@ -528,8 +528,8 @@ function sbDb(client){
       var ch=client.channel('docs-'+kind+'-'+Math.random().toString(36).slice(2)).on('postgres_changes',{event:'*',schema:'public',table:'docs',filter:'kind=eq.'+kind},function(){clearTimeout(tm);tm=setTimeout(load,150)}).subscribe();
       return function(){closed=true;client.removeChannel(ch)}},
     doc:function(id){return {
-      set:function(body){return client.from('docs').upsert({kind:kind,id:id,data:body,updated_at:new Date().toISOString()}).then(chk)},
-      delete:function(){return client.from('docs').delete().eq('kind',kind).eq('id',id).then(chk)}}}}}}}
+      set:function(body){return client.from('docs').upsert({owner:uid,kind:kind,id:id,data:body,updated_at:new Date().toISOString()}).then(chk)},
+      delete:function(){return client.from('docs').delete().eq('owner',uid).eq('kind',kind).eq('id',id).then(chk)}}}}}}}
 function loginHTML(msg){return '<form class="login" id="loginForm" autocomplete="on"><h2>Bike Builds</h2><p>Sign in to see your builds and components.</p>'+
   '<label for="lg-email">Email<input class="boxed" id="lg-email" name="email" type="email" autocomplete="username" required></label>'+
   '<label for="lg-pw">Password<input class="boxed" id="lg-pw" name="password" type="password" autocomplete="current-password" required></label>'+
@@ -539,7 +539,7 @@ function startDb(session){
   S.login=false;document.body.classList.remove('lo');var so=$('#signout');so.hidden=false;var em0=(session&&session.user&&session.user.email)||'',wh=$('#who');if(em0){wh.textContent='Signed in as '+em0;wh.hidden=false}
   S.rb=S.rc=false;S.timeout=false;render();
   var t=setTimeout(function(){S.timeout=true;setStatus()},10000);
-  db=sbDb(sb);S.mode='db';
+  db=sbDb(sb,session.user.id);S.mode='db';
   function bad(e){S.timeout=true;S.errMsg=(e&&(e.message||e.code))||'unknown error';try{console.error('Bike Builds data error',e)}catch(x){}setStatus()}
   db.collection('builds').onSnapshot(function(s){clearTimeout(t);onSnap('builds',s)},bad);
   db.collection('components').onSnapshot(function(s){onSnap('components',s)},bad);
