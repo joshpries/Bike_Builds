@@ -50,6 +50,12 @@ nav a:hover{color:var(--ink);background:var(--panel)}
 nav a[aria-current="page"]{background:var(--panel);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
 .badge{font:500 11px var(--font-mono);background:var(--accent-soft);color:var(--accent);padding:1px 6px;border-radius:9px;margin-left:4px}
 .status{color:var(--muted);font-size:12px;margin-left:auto}
+.undobtns{display:flex;gap:8px;order:5}
+.status{order:4}
+.rbtn2{width:36px;height:36px;border-radius:50%;border:1px solid var(--line-strong);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center}
+.rbtn2:hover:not(:disabled){border-color:var(--accent);color:var(--accent)}
+.rbtn2:disabled{opacity:.35;cursor:default}
+.lo .undobtns{display:none}
 .topright{position:relative}
 .hbtn{width:36px;height:36px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer;display:grid;place-items:center}
 .hbtn:hover,.hbtn[aria-expanded="true"]{border-color:var(--accent);color:var(--accent)}
@@ -326,7 +332,6 @@ select{appearance:auto;background:var(--panel)}
       <div class="hpanel" id="hpanel" role="menu" hidden>
         <div class="who" id="who" hidden></div>
         <div class="hrow"><span class="lab">Theme</span><span class="scope" role="group" aria-label="Theme"><button type="button" data-act="theme" data-v="auto">Auto</button><button type="button" data-act="theme" data-v="light">Light</button><button type="button" data-act="theme" data-v="dark">Dark</button></span></div>
-        <div class="hrow"><span class="lab">Edit</span><span class="scope" role="group" aria-label="Undo and redo"><button type="button" data-act="undo" title="Undo (Ctrl or Cmd + Z)">Undo</button><button type="button" data-act="redo" title="Redo (Shift + Ctrl or Cmd + Z)">Redo</button></span></div>
         <p class="hnote">More settings will appear here.</p>
         <button type="button" class="mitem" id="signout" data-act="sign-out" hidden>Sign out</button>
       </div>
@@ -343,6 +348,7 @@ select{appearance:auto;background:var(--panel)}
       </span>
       <a href="#components" id="nav-comps">Components<span class="badge" id="compCount">0</span></a>
     </nav>
+    <span class="undobtns" id="undobtns"><button type="button" class="rbtn2" id="undoBtn" data-act="undo" title="Undo (Ctrl or Cmd + Z)" aria-label="Undo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button><button type="button" class="rbtn2" id="redoBtn" data-act="redo" title="Redo (Shift + Ctrl or Cmd + Z)" aria-label="Redo"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg></button></span>
     <span class="status" id="status" role="status" aria-live="polite">Loading…</span>
     </header>
   <main id="app"></main>
@@ -565,7 +571,7 @@ function render(){
   $('#compCount').textContent=S.comps.size;setStatus();
   if(!(S.rb&&S.rc)){app.innerHTML='<div class="empty"><h2>Loading your builds</h2><p>Fetching saved builds and components.</p></div>';return}
   if(S.view==='components')renderComps();else renderBuilds();
-  paintMenu();
+  paintMenu();paintUndo();
   if(fid){var n=document.getElementById(fid);if(n){n.focus();if(ss)try{n.setSelectionRange(ss[0],ss[1])}catch(e){}}}
 }
 function rowHTML(it){var alt=it.alt||{},s=saving(it),id='f-'+it.id+'-';
@@ -699,10 +705,11 @@ function histEnsure(b){if(!hist[b.id])hist[b.id]={s:[snapOf(b)],i:0,t:0}}
 function histPush(b){var h=hist[b.id],sn=snapOf(b);if(!h){hist[b.id]={s:[sn],i:0,t:0};return}
   if(h.s[h.i]===sn)return;h.s=h.s.slice(0,h.i+1);
   if(Date.now()-h.t<700&&h.i>0)h.s[h.i]=sn;else{h.s.push(sn);h.i++}
-  h.t=Date.now();if(h.s.length>100){h.s.shift();h.i--}}
+  h.t=Date.now();if(h.s.length>100){h.s.shift();h.i--}paintUndo()}
 function histGo(d){var b=cur();if(!b||S.view!=='builds')return;var h=hist[b.id],j=h?h.i+d:-1;
   if(!h||j<0||j>=h.s.length){toast(d<0?'Nothing to undo':'Nothing to redo');return}
   var st=JSON.parse(h.s[j]);h.i=j;h.t=0;b.name=st.name;b.variants=st.variants;b.updatedAt=Date.now();queue('builds',b.id);render();toast(d<0?'Undid last change':'Redid change')}
+function paintUndo(){var b=cur(),h=b&&hist[b.id],u=$('#undoBtn'),r=$('#redoBtn'),w=$('#undobtns');if(!u)return;w.hidden=S.view!=='builds'||!b;u.disabled=!(h&&h.i>0);r.disabled=!(h&&h.i<h.s.length-1)}
 function touch(b){b.updatedAt=Date.now();histPush(b);queue('builds',b.id)}
 
 function renderComps(){
@@ -972,7 +979,7 @@ function dragMove(e){if(!drag)return;drag.x=e.clientX;drag.y=e.clientY;drag.ghos
   if(row){if(row.dataset.row===drag.it.id)return;var ref=b.items.filter(function(y){return y.id===row.dataset.row})[0];if(!ref)return;var rc=row.getBoundingClientRect(),after=e.clientY>rc.top+rc.height/2;
     row.classList.add(after?'drop-after':'drop-before');drag.tgt={area:areaOf(ref),ref:ref,after:after};return}
   var band=el.closest('.band');if(band){band.classList.add('drop-area');drag.tgt={area:band.querySelector('h3').textContent,pos:'start'};return}
-  var tail=el.closest('.addrow')||el.closest('.hint');if(tail){var ar=tail.dataset.add||tail.dataset.area;if(ar){tail.classList.add('drop-area');drag.tgt={area:ar,pos:'end'}}}}
+  var tail=el.closest('.hint');if(tail&&tail.dataset.area){tail.classList.add('drop-area');drag.tgt={area:tail.dataset.area,pos:'end'}}}
 function dragEnd(commit){if(!drag)return;var d=drag;drag=null;clearInterval(d.timer);d.ghost.remove();d.row.classList.remove('dragging');document.body.classList.remove('dragging-row');dragClear();
   var b=cur();if(commit&&d.tgt&&b){moveItem(b,d.it,d.tgt.area,d.tgt.ref,d.tgt.after,d.tgt.pos);render();toast('Moved “'+(d.it.name||d.it.part||'part')+'” to '+d.tgt.area)}}
 document.addEventListener('pointerdown',function(e){var g=e.target.closest&&e.target.closest('.c-grip');if(!g||(e.pointerType==='mouse'&&e.button!==0)||drag)return;
@@ -1032,8 +1039,8 @@ document.addEventListener('click',function(e){
   if(act==='select-build'){S.cur=t.dataset.id;saveCur();closeMenu();render()}
   else if(act==='menu-toggle'){if(S.view!=='builds')return;e.preventDefault();closeHMenu();var mp=$('#bpanel');mp.hidden=!mp.hidden;t.setAttribute('aria-expanded',String(!mp.hidden));if(!mp.hidden){var q=$('#bsearch');if(q){q.focus();q.select()}}}
   else if(act==='hmenu-toggle'){closeMenu();var hp=$('#hpanel');hp.hidden=!hp.hidden;t.setAttribute('aria-expanded',String(!hp.hidden))}
-  else if(act==='undo'){closeHMenu();histGo(-1)}
-  else if(act==='redo'){closeHMenu();histGo(1)}
+  else if(act==='undo'){histGo(-1)}
+  else if(act==='redo'){histGo(1)}
   else if(act==='theme'){applyTheme(t.dataset.v);try{localStorage.setItem('bb.theme',themePref)}catch(x){}}
   else if(act==='prev-build'||act==='next-build'){var sbs=sortedBuilds(),ix=sbs.indexOf(b);if(ix>=0&&sbs.length>1){S.cur=sbs[(ix+(act==='next-build'?1:sbs.length-1))%sbs.length].id;saveCur();render()}}
   else if(act==='select-var'&&b){setVar(b,t.dataset.id);render()}
